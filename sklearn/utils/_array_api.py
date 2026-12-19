@@ -853,8 +853,14 @@ def _average(a, axis=None, weights=None, normalize=True, xp=None):
         if normalize:
             return xp.asarray(numpy.average(a, axis=axis, weights=weights))
         elif axis is None and weights is not None:
+            if (
+                numpy.asarray(a).dtype == numpy.bool_
+                and numpy.issubdtype(numpy.asarray(weights).dtype, numpy.integer)
+                and numpy.ndim(a) == numpy.ndim(weights) == 1
+                and numpy.shape(a) == numpy.shape(weights)
+            ):
+                return xp.asarray(numpy.sum(weights, where=a))
             return xp.asarray(numpy.dot(a, weights))
-
     a = xp.asarray(a, device=device)
     if weights is not None:
         weights = xp.asarray(weights, device=device)

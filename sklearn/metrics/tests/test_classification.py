@@ -3776,3 +3776,18 @@ def test_precision_recall_fscore_support_average_deprecation_warning():
         precision_recall_fscore_support(y_true=[1, 2, 3], y_pred=[1, 2, 3])
 
     precision_recall_fscore_support(y_true=[1, 2, 3], y_pred=[1, 2, 3], average=None)
+
+def test_accuracy_score_uint8_overflow():
+    """Check that integer sample weights do not overflow."""
+    y_true = np.arange(256) % 2
+    y_pred = y_true.copy()
+    weights = np.ones(256, dtype=np.uint8)
+
+    result = accuracy_score(
+        y_true,
+        y_pred,
+        sample_weight=weights,
+        normalize=False,
+    )
+
+    assert result == 256

@@ -2283,7 +2283,7 @@ def top_k_accuracy_score(
     elif sample_weight is None:
         return float(np.sum(hits))
     else:
-        return float(np.dot(hits, sample_weight))
+        return float(_average(hits, weights=sample_weight, normalize=False))
 
 
 @validate_params(

@@ -2737,3 +2737,20 @@ def test_confusion_matrix_at_thresholds_positional_args_deprecation():
     y_score = np.array([0.2, 0.1, 0.7, 0.7])
     with pytest.warns(FutureWarning, match="Pass pos_label=None as keyword arg"):
         confusion_matrix_at_thresholds(y_true, y_score, None)
+
+
+def test_top_k_accuracy_score_uint8_overflow():
+    """Check that integer sample weights do not overflow."""
+    y_true = np.arange(256) % 3
+    y_score = np.eye(3)[y_true]
+    weights = np.ones(256, dtype=np.uint8)
+
+    result = top_k_accuracy_score(
+        y_true,
+        y_score,
+        k=1,
+        sample_weight=weights,
+        normalize=False,
+    )
+
+    assert result == 256
